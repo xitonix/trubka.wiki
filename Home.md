@@ -28,3 +28,22 @@ Clone the repo locally and build trubka from source.  You can also use `Make` to
 ### Pre built binaries
 
 Download the pre-built binaries for the platform of your choice from the [releases](https://github.com/xitonix/trubka/releases) page.
+
+### Authentication
+
+If your Kafka cluster has SASL or TLS enabled, Trubka's got your back. You can inject SASL credentials or TLS certs into all the commands that communicate with your Kafka cluster using the provided flags.
+
+```bash
+--sasl-mechanism=none      SASL authentication mechanism.
+-U, --sasl-username=SASL-USERNAME
+                           SASL authentication username. Will be ignored if --sasl-mechanism is set to none.
+-P, --sasl-password=SASL-PASSWORD
+                           SASL authentication password. Will be ignored if --sasl-mechanism is set to none.
+--sasl-version=v1          SASL handshake version. Will be ignored if --sasl-mechanism is set to none.
+
+
+--tls                      Enables TLS (Unverified by default).
+--ca-cert=CA-CERT          Trusted root certificates for verifying the server.
+--client-cert=CLIENT-CERT  Client certification file to enable mutual TLS authentication.
+--client-key=CLIENT-KEY    Client private key file to enable mutual TLS authentication.
+```

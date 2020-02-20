@@ -2,7 +2,8 @@ Trubka can be used as a general purpose Kafka consumer. You can use it to consum
 
 ###### Consuming Protobuf
 ```bash
-$> trubka consume proto TopicA MessageA --proto-root /protocol_buffers_dir --brokers localhost:9092
+$> trubka consume proto TopicA MessageA \
+--proto-root /protocol_buffers_dir --brokers localhost:9092
 ```
 
 ###### Consuming Plain Text (Arbitrary Text/Json or Base64/Hex encoded strings)

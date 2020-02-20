@@ -36,10 +36,10 @@ If your Kafka cluster has SASL or TLS enabled, Trubka's got your back. You can i
 ```bash
 --sasl-mechanism=none      SASL authentication mechanism.
 -U, --sasl-username=SASL-USERNAME
-                           SASL authentication username. Will be ignored if --sasl-mechanism is set to none.
+                           SASL authentication username.
 -P, --sasl-password=SASL-PASSWORD
-                           SASL authentication password. Will be ignored if --sasl-mechanism is set to none.
---sasl-version=v1          SASL handshake version. Will be ignored if --sasl-mechanism is set to none.
+                           SASL authentication password.
+--sasl-version=v1          SASL handshake version.
 
 
 --tls                      Enables TLS (Unverified by default).

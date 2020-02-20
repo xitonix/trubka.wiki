@@ -1,4 +1,14 @@
-Trubka can be used as a general purpose Kafka consumer. You can use it to consume from any protocol buffer or plain text topic.
+Trubka is a general purpose Kafka consumer. You can use it to consume plain text, protocol buffer or any arbitrary stream of bytes from Kafka.
+
+By default, Trubka starts consuming from the latest offset of each topic and the offsets are maintained locally on the disk. So, there will be no consumer group for Trubka maintained by your Kafka cluster. 
+
+###### Consuming Plain Text
+
+The `consume plain` command can be used to consume plain text or any byte stream from Kafka. 
+
+```bash
+$> trubka consume plain TopicA --brokers localhost:9092
+```
 
 ###### Consuming Protobuf
 ```bash
@@ -6,10 +16,7 @@ $> trubka consume proto TopicA MessageA \
 --proto-root /protocol_buffers_dir --brokers localhost:9092
 ```
 
-###### Consuming Plain Text (Arbitrary Text/Json or Base64/Hex encoded strings)
-```bash
-$> trubka consume plain TopicA --brokers localhost:9092
-```
+
 
 ### Interactive mode
 

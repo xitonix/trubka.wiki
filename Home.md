@@ -29,7 +29,7 @@ Clone the repo locally and build trubka from source.  You can also use `Make` to
 
 Download the pre-built binaries for the platform of your choice from the [releases](https://github.com/xitonix/trubka/releases) page.
 
-### Authentication
+## Authentication
 
 If your Kafka cluster has SASL or TLS enabled, Trubka's got your back. You can inject SASL credentials or TLS certs into all the commands that communicate with your Kafka cluster using the provided flags.
 

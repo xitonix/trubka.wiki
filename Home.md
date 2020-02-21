@@ -76,3 +76,25 @@ Whenever applicable, Trubka highlights the json output (only when it writes into
 I used the amazing Chroma package for highlighting. You can check their [playground](https://swapoff.org/chroma/playground/) to see how each theme will look like in your terminal.
 
 Apart from the json output, your may see some colours and highlights in other commands' output as well. For example, the highlighted search result of the `consume` commands. You can disable all the colours and highlights (including the json styling) altogether, by setting `--no-colour` flag.
+
+## Environment Variables
+
+It is possible to ask Trubka to read the cli flags from the system's environment variables. The flags must be in `TRUBKA_FLAG_NAME` format. For example the value of `--proto-root` parameter can be read from `TRUBKA_PROTO_ROOT` if it's provided. 
+
+**NOTE**
+
+Providing the same cli flag when running Trubka will override its environment variable counterpart. That means  `--proto-root=/tmp/protos` will override `TRUBKA_PROTO_ROOT=/dev/contracts` and trubka will run with `/tmp/protos` as proto root.
+
+## Enable Auto Completion
+
+In order to enable auto completion in bash or zsh, you can add the following line to your shell's startup script:
+
+ZSH
+```shell script
+eval "$(trubka --completion-script-zsh)"
+```
+
+BASH
+```shell script
+eval "$(trubka --completion-script-bash)"
+```

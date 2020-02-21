@@ -86,5 +86,5 @@ $> trubka consume proto --proto-root <dir> --brokers <broker:port> \
 $> trubka consume plain --brokers <broker:port> --topic-filter Notifications -i
 ```
 
-The main advantage of the interactive mode is the ability of consuming from multiple topics at the same time. You can also explicitly define for each topic, which offset you want to start to consume from. If you need to specify offsets, you need to run Trubka in `--interactive-with-offset` (`-I`) mode, instead of `--interactive` (`-i).
+The main advantage of the interactive mode is the ability of consuming from multiple topics at the same time. You can also explicitly define for each topic, which offset you want to start to consume from. If you need to specify offsets, you need to run Trubka in `--interactive-with-offset` (`-I`) mode, instead of `--interactive` (`-i`).
 

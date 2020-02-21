@@ -1,4 +1,4 @@
-**Trubka** Is a CLI tool which gives you everything you need to 
+**Trubka** is a CLI tool which gives you everything you need to 
 * Manage, query and troubleshoot your Kafka cluster.
 * Consume [protocol buffer](https://developers.google.com/protocol-buffers/) and plain text messages from Kafka.
 * Publish protocol buffer and plain text messages to Kafka.

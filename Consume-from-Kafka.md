@@ -67,6 +67,12 @@ By default Trubka starts consuming from the latest offset of the specified topic
 
 Trubka writes the consumed bytes into your terminal's buffer (`stdout`) by default. If you need to store the bytes into a file you can either redirect the output (`>` | `>>`) or use the consume command's `--output-dir` flag to specify the directory in which a single file per topic will be created to store the stream content.
 
+#### Output formats and encodings
+
+Both proto and plain text consumers are capable of formatting/encoding the Kafka event bytes before writing them to the output. You can change the format/encoder using the `--format` (`-F`) flag. For the proto consumer command, the default is `json-indent` and for the plain consumer it is `plain`. The other available encoders are `hex` and `base64`. For proto consumer, `json` is also a valid option which will instruct Trubka to spit out unformatted json string to the output.
+
+You can also ask the plain consumer to automatically decode the input bytes from `hex` or `base64` into plain text using `--decode-from` (`-D`) flag. The default value is `plain` which tells Trubka not to touch the input bytes of the events. 
+
 #### Interactive mode
 
 Trubka can also be executed in interactive mode using the `-i` flag. Interactive mode walks you though the steps of picking the topic and the proto message type (for `consume proto` command) from a list of existing topics fetched from the server, and a list of protocol buffer messages, living in the  `--proto-root` directory (for `consume proto` command). 

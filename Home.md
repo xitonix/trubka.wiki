@@ -47,3 +47,32 @@ If your Kafka cluster has SASL or TLS enabled, Trubka's got your back. You can i
 --client-cert=CLIENT-CERT  Client certification file to enable mutual TLS authentication.
 --client-key=CLIENT-KEY    Client private key file to enable mutual TLS authentication.
 ```
+
+## Themes and Colours
+
+Whenever applicable, Trubka highlights the json output (only when it writes into `stdout`). The highlighting theme can be picked from a pre-defined list of styles using the `--style` flag or can be set to `none` to disable. Here is the list of supported styles:
+
+* autumn
+* dracula
+* emacs
+* friendly
+* fruity
+* github
+* lovelace
+* monokai
+* monokailight
+* native
+* paraiso-dark
+* paraiso-light
+* pygments
+* rrt
+* solarized-dark
+* solarized-light
+* swapoff
+* tango
+* trac
+* vim
+
+I used the amazing Chroma package for highlighting. You can check their [playground](https://swapoff.org/chroma/playground/) to see how each theme will look like in your terminal.
+
+Apart from the json output, your may see some colours and highlights in other commands' output as well. For example, the highlighted search result of the `consume` commands. You can disable all the colours and highlights (including the json styling) altogether, by setting `--no-colour` flag.

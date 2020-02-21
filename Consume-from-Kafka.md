@@ -1,22 +1,37 @@
-Trubka is a general purpose Kafka consumer. You can use it to consume plain text, protocol buffer or any arbitrary stream of bytes from Kafka.
+Trubka is a general purpose Kafka consumer which can be used to consume plain text, protocol buffer or any arbitrary stream of bytes from Kafka.
 
-By default, Trubka starts consuming from the latest offset of each topic and the offsets are maintained locally on the disk. So, there will be no consumer group for Trubka maintained by your Kafka cluster. 
 
-###### Consuming Plain Text
+## Consuming Plain Text
 
-The `consume plain` command can be used to consume plain text or any byte stream from Kafka. 
+`consume plain` command can be used to consume plain text or any byte stream from Kafka regardless of the serialisation algorithm of the content.
 
 ```bash
-$> trubka consume plain TopicA --brokers localhost:9092
+$> trubka consume plain <topic name> --brokers <broker:port>
 ```
 
-###### Consuming Protobuf
+## Consuming Protobuf
+
+`consume proto` command on the other hand is super opinionated about the bytes it consumes. It only accepts the probuf bytes of a specific proto contract to come through. In order to consume protocol buffer events from Kafka you need to tell Trubka:
+* Where your protocol buffer files (*.proto) live (`--proto-root` flag)
+* What topic you want to consume from (the first argument of the command)
+* And what contract it needs to use to deserialise the bytes into.
+
 ```bash
-$> trubka consume proto TopicA MessageA \
---proto-root /protocol_buffers_dir --brokers localhost:9092
+$> trubka consume proto <topic name> <contract> --proto-root <dir> --brokers <broker:port>
 ```
 
+Keep in mind that you need the specify **the fully qualified name of the contract**. For example, if you have a protocol buffer message called `EventHappened` which lives in the `contracts` package and gets published to a topic named `Events` on your local machine, you must use the following command to start consuming:
 
+```bash
+$> trubka consume proto Events contracts.EventHappened \
+--proto-root /some_dir_on_your_disk --brokers localhost:9092
+```
+
+## Common consumer flags
+
+By default Trubka starts consuming from the latest offset of the specified topic and writes the bytes into your terminal's buffer (`stdout`) by default. If you need to store the bytes into a file you can either redirect the output or use the consume command's `--output-dir` flag to specify the directory in which a single file per topic will be created to store the stream content.
+
+By default, Trubka starts consuming from the latest offset of each topic and the offsets are maintained locally on the disk. So, there will be no consumer group for Trubka maintained by your Kafka cluster.  
 
 ### Interactive mode
 

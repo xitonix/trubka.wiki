@@ -62,14 +62,18 @@ You can use the following Json payload to publish a proto message to Kafka:
 }
 ```
 
-To make this even easier, Trubka comes with a useful command which can generate the Json schema, based on the protocol buffer contract:
+To make this even easier, Trubka comes with a useful command which can generate the Json schema, based on the protocol buffer contract.
 
 ```bash
 $> trubka produce schema <contract> --proto-root /protocol_buffers_dir > EntityDefined.json
 $> cat EntityDefined.json | trubka produce proto <topic> contracts.EntityDefined --proto-root /protocol_buffers_dir
 ```
 
-Not happy yet? Trubka also comes with a super flexible templating language (based on the amazing [gofakeit](https://github.com/brianvoe/gofakeit) library) which lets you randomise the Json representation of each message. Run the `produce schema` command with `-g` and you will see the magic yourself.
+The `produce schema` command goes through all the proto fields recursively and generates the json schema. The command is smart enough to ignore the deprecated proto fields and choose the right json representation for each data type. It also picks only one type from the available options of a [oneof](https://developers.google.com/protocol-buffers/docs/proto#oneof) field.
+
+### Json Templates and Random Data Generators
+
+What if we want to publish some random events to Kafka for testing purposes. To solve that problem, Trubka comes with a super flexible templating language (based on the amazing [gofakeit](https://github.com/brianvoe/gofakeit) library) which lets you randomise the Json representation of each message. Run the `produce schema` command with `-g` and you will see the magic yourself.
 
 ```bash
 $> trubka produce schema contracts.EntityDefined --proto-root /protocol_buffers_dir -g > EntityDefined.json
@@ -83,7 +87,7 @@ $> trubka produce schema contracts.EntityDefined --proto-root /protocol_buffers_
     "entity_id": "Str(?????)"
  }
 
-// This will be translated into a random json payload before converting to proto bytes
+// This will be translated into a random json payload before being converted to proto bytes
 {
     "api_key": "xhyed",
     "defined_date_utc": "2020-02-18T03:10:42Z",
@@ -101,7 +105,7 @@ $> cat EntityDefined.json | trubka produce proto <topic> contracts.EntityDefined
 #### IMPORTANT
 Remember to provide `-g` to the `produce proto` command to instruct Trubka to replace the template functions with the actual values. 
 
-### Supported Template Functions
+#### Supported Template Functions
 
 |          **Function(s)**           | **Description**                                              | Usage/Example                                                |
 | :--------------------------------: | :----------------------------------------------------------- | :----------------------------------------------------------- |

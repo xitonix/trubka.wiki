@@ -97,4 +97,4 @@ Whenever applicable, Trubka highlights the json output (only when it writes into
 
 I used the amazing Chroma package for highlighting. You can check their [playground](https://swapoff.org/chroma/playground/) to see how each theme will look like in your terminal.
 
-Apart from the json output, your may see some colours and highlights in other commands' output as well. For example, the highlighted search result of the `consume` commands. You can disable all the colours and highlights (including the json styling) altogether, by setting `--no-colour` flag.
+Apart from the json output, you may see some colours and highlights in other commands' output as well. For example, the highlighted search result of the `consume` commands. You can disable all the colours and highlights (including the json styling) altogether by setting `--no-colour` flag.

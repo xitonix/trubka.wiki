@@ -12,6 +12,7 @@ $> trubka consume plain <topic name> --brokers <broker:port>
 ## Consuming Protobuf
 
 `consume proto` command on the other hand is super opinionated about the bytes it consumes. It only accepts the probuf bytes of a specific proto contract to come through. In order to consume protocol buffer events from Kafka you need to tell Trubka:
+
 * Where your protocol buffer files (*.proto) live (`--proto-root` flag).
 * What topic you want to consume from (the first argument of the command).
 * And what contract it needs to use to deserialise the bytes into.
@@ -26,8 +27,9 @@ Keep in mind that you need the specify **the fully qualified name of the contrac
 $> trubka consume proto Events contracts.EventHappened \
 --proto-root /some_dir_on_your_disk --brokers localhost:9092
 ```
+
 If the topic name is exactly the same as the fully qualified name of your schema (`contracts.EventHappened` in the above example), `<contract>` argument can be dropped. So you can run the command as:
- 
+
 ```bash
 $> trubka consume proto contracts.EventHappened \
 --proto-root /some_dir_on_your_disk --brokers localhost:9092
@@ -47,20 +49,63 @@ Speaking of production, most likely we all work in companies with different envi
 
 #### Offset Management
 
-By default Trubka starts consuming from the latest offset of the specified topic(s). You can explicitly ask Trubka to start consuming from a specific offset using the `--from` flag. The `from` value can be set to:
+By default Trubka starts consuming from the latest offset of the specified topic(s). You can explicitly ask Trubka to start consuming from a specific offset using the `--from` flag or stop at `--to`. Both start and stop limits are inclusive, so `--form 10`, `--to 15` will include the messages with offsets 10,11,12,13,14 and 15. 
+
+The `from` value may be set to:
+
 * `local`: The latest offset stored locally for each partition within the topic.
 * `newest` (default): Starts consuming from the end of the stream.
 * `oldest`: Starts consuming from the beginning of the stream.
-* timestamp: Starts consuming from the most recent available offset at the given time.
-* A comma separated list of explicit `partition:offset` pairs.
+* timestamp: Starts consuming from the most recent **available offset** at the given time.
+* An explicit offset value (eg. 18000).
+* Partition specific timestamp/explicit offsets (eg 10#18000 OR 8#2020-06-29)
+
+**A note on the timestamp based start offset requests** 
+
+Kafka only stores a single timestamp per log segment file, so the start offset returned from the server for the provided time parameter is an approximation.
+
+The `to` value may be set to:
+
+* timestamp: Stops consuming once the timestamp of the messages passed the provided time.
+* An explicit offset value (eg. 25000).
+* Partition specific timestamp/explicit offsets (eg 10#25000 OR 8#2020-06-30)
 
 ###### Examples
 
-* `0:10,1:20`: Only consume from offset 10 of partition 0 and offset 20 of partition 1. No other partitions will be consumed.
-* `0:10,1:20,:0`: Consume from offset 10 of partition 0, offset 20 of partition 1, and the `oldest` offsets of the rest.
-* `0:10,1:20,:`: Consume from offset 10 of partition 0, offset 20 of partition 1, and the `newest` offsets of the rest.
-* `0:10,1:20,:`: Consume from offset 10 of partition 0, offset 20 of partition 1, and the `newest` offsets of the rest.
-* `22-02-2020T08:15:00`: Starts consuming from the most recent available offset on Feb 22nd 2020 at 08:15:00 AM
+
+
+`trubka consume ... --from oldest --to 25000` 
+
+Starts consuming from the oldest offsets up to offset 25000 of all the partitions. If any of the partitions does not have a message at offset 25000, the consuming will not stop, unless `--idle-timeout` has been set.
+
+`trubka consume ... --from 2020-06-29T10:20:00+10:00 --to 2020-06-29T12:50:30+10:00`
+
+Starts consuming from the most recent **available offset** at `2020-06-29T10:20:00+10:00` and stops at `2020-06-29T12:50:30+10:00`.  If any of the partitions does not have a message after `2020-06-29T12:50:30+10:00`, the consuming will not stop, unless `--idle-timeout` has been set.
+
+`trubka consume ... --from local --to 2020-06-29T12:50:30+10:00`
+
+Starts consuming from the latest offset stored locally for each partition within the topic and stops at `2020-06-29T12:50:30+10:00`.  
+
+`trubka consume ... --from 0#100 --to 0#200 --from 500 --to 1000`
+
+Starts consuming from offset 100 of partition 0 and stops at 200. For other partitions, starts from 500 up to offset 1000.
+
+`trubka consume ... --from 0#100 --to 0#200`
+
+Starts consuming from offset 100 of partition 0 and stops at 200. For other partitions, starts from the newest, but it never stops until cancelled by the user.
+
+`trubka consume ... --from 0#100 --to 0#200 --exclusive`
+
+Starts consuming from offset 100 of partition 0 and stops at 200, but does not consume from any other partitions.
+
+**Notes**
+
+- If you are consuming from multiple partitions with stop offsets/timestamps, the consumer will only stop if:
+  - All the partitions reach the specified stop checkpoint OR
+  - No message has been delivered to the partition(s) in the provided `--idle-timeout` (eg `--idle-timeout 10s`) period. 
+- If you need to consume from **the specified partitions only** (defined using `Partition#Checkpoint` syntax), you should set the `--exclusive` flag to exclude all the other partitions from being consumed.
+- If you ask for an offset explicitly (eg. 1000), you need to make sure that the requested offset is valid on the server, otherwise the request will be rejected by Kafka.
+- `trubka` has no idea about the timezone of your Kafka cluster. In case you don't know either, I would recommend you consume a few messages using `-S` flag to find out what timezone the messages are stored in on the server. You must use the same timezone when specifying time based `--from` and `--to` flags.
 
 
 #### Output Redirection
@@ -88,9 +133,9 @@ $> trubka consume proto --proto-root <dir> --brokers <broker:port> \
 ```
 
 ###### Interactive Plain Text Consumer Example
+
 ```bash
 $> trubka consume plain --brokers <broker:port> --topic-filter Notifications -i
 ```
 
 The main advantage of the interactive mode is the ability of consuming from multiple topics at the same time. You can also explicitly define for each topic, which offset you want to start to consume from. If you need to specify offsets, you need to run Trubka in `--interactive-with-offset` (`-I`) mode, instead of `--interactive` (`-i`).
-

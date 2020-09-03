@@ -198,7 +198,7 @@ You can also combine the template functions together whenever it makes sense. He
 ```json
 {
   "user": {
-    "id": "FirstName():LastName():IntS(10,50)"
+    "id": "FirstName():LastName():IntS(10,50)",
     "machine": "MacAddress()-IP(v4)",
     "token": "B64(T-Str(????)-IntS(#####))"
   },

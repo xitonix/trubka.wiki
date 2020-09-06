@@ -1,11 +1,13 @@
-Trubka is not only a general purpose Kafka consumer. You can also use Trubka to publish protocol buffer messages, plain text and arbitrary bytes into Kafka.
+Trubka is not only a general purpose Kafka consumer. You can also use Trubka to publish protocol buffer messages, plain text and arbitrary bytes to Kafka.
 
 ## Publishing Plain Text
 
 ```bash
 $ echo 'Random Data' | trubka produce plain <topic> --brokers <broker:port>
 ```
+
 or
+
 ```bash
 $ trubka produce plain <topic> 'Random Data' --brokers <broker:port>
 ```
@@ -13,10 +15,11 @@ $ trubka produce plain <topic> 'Random Data' --brokers <broker:port>
 ## Publishing Protobuf
 
 The protocol buffer bytes can be provided to the proto producer using one the following methods:
+
 - Hex/Base64 encoded string of the proto bytes
 - Json template
 
-The first method is pretty straightforward. You have the protocol buffer bytes in Hex or Base64 format and all you need is to feed the bytes in:
+The first method is pretty straightforward. You have the string representation of your proto bytes in HEX or Base64 format. All you need to do is to simply feed the bytes in:
 
 ```bash
 $> echo 'Hex/Base64 encoded bytes' | trubka produce proto <topic> <contract> \
@@ -30,9 +33,9 @@ $> trubka produce proto <topic> <contract> 'Hex/Base64 encoded bytes' \
 --proto-root <dir> --brokers <broker:port>
 ```
 
-But this method is only useful when you already have the protocol buffer bytes, which is not the case most of the time. To solve that problem, Trubka lets you provide the Json representation of your message and it automatically converts it to proto bytes, as long as the schemas are compatible. 
+But this method is only useful when you already have the protocol buffer bytes, which is not the case most of the time. To solve that problem, Trubka lets you provide the Json representation of your message and it automatically converts it to proto bytes, as long as the two schemas are compatible. 
 
-For example, if you have the following schema in your `--proto-root` directory:
+For example, if you have the following contract living in your `--proto-root` directory:
 
 ```protobuf
 syntax = "proto3";
@@ -52,7 +55,7 @@ message EntityDefined {
 }
 ```
 
-You can use the following Json payload to publish a proto message to Kafka:
+You can use the JSON payload below to publish a proto message to Kafka:
 
 ```json
 {
@@ -69,17 +72,40 @@ $> trubka produce schema <contract> --proto-root /protocol_buffers_dir > EntityD
 $> cat EntityDefined.json | trubka produce proto <topic> contracts.EntityDefined --proto-root /protocol_buffers_dir
 ```
 
-The `produce schema` command goes through all the proto fields recursively and generates the json schema. The command is smart enough to ignore the deprecated proto fields and choose the right json representation for each data type. It also picks only one type from the available options of a [oneof](https://developers.google.com/protocol-buffers/docs/proto#oneof) field.
+The `produce schema` command goes through all the proto fields recursively and generates the json schema. The command is smart enough to ignore the deprecated proto fields and choose the right json representation for each data type. It also picks only one type from the available options of [oneof](https://developers.google.com/protocol-buffers/docs/proto#oneof) fields.
 
-### Json Templates and Random Data Generators
 
-What if we want to publish some random events to Kafka for testing purposes. To solve that problem, Trubka comes with a super flexible templating language (based on the amazing [gofakeit](https://github.com/brianvoe/gofakeit) library) which lets you randomise the Json representation of each message. Run the `produce schema` command with `-g` and you will see the magic yourself.
+
+## Publishing indefinitely
+
+You can ask Trubka to keep publishing in a loop until it's manually stopped. To do so, the `--count, -c` flag must be set to zero. You can also optionally set the `--sleep` flag to put a gap between messages if you would rather not to smash your cluster. The `--sleep` flag can be set to any valid Go [duration](https://golang.org/pkg/time/#ParseDuration) strings. As an example, let's publish 1 msg/sec to Kafka in a loop:
+
+```shell
+$> trubka -b <broker> produce plain <topic> 'Hello World' -c 0 -s 1s
+```
+
+
+
+## Templates and Random Data Generators
+
+So far we have seen how to publish static content to Kafka which means we have been publishing the same content to a topic in Kafka. But what if we want to publish some random data to Kafka for testing purposes? The data which still complies with the contract, but with automatically generated random values!
+
+Trubka comes with a flexible templating language (based on the amazing [gofakeit](https://github.com/brianvoe/gofakeit) library) which lets you randomise the content of each message. Here is an example of publishing randomly generated plain text content to Kafka: 
+
+```shell
+$> echo 'Time: Now(), IP: IP(v4), MAC: MacAddress()' | trubka -b <broker:port> produce plain -g <topic>
+```
+
+Notice the `-g` flag to enable template parsing (more on the template functions [here](https://github.com/xitonix/trubka/wiki/Publish-to-Kafka#supported-template-functions)).
+
+For protocol buffer contracts, the `produce schema` command makes your life even easier. Run the `produce schema` command with `-g` flag and you will see the magic yourself.
 
 ```bash
 $> trubka produce schema contracts.EntityDefined --proto-root /protocol_buffers_dir -g > EntityDefined.json
 ```
 
 ##### EntityDefined.json
+
 ```json
 {
     "api_key": "Str(?????)",
@@ -95,17 +121,20 @@ $> trubka produce schema contracts.EntityDefined --proto-root /protocol_buffers_
 }
 ```
 
-So, to publish 100 random proto messages into your topic, all you need is to run the following command:
+As you can see, Trubka has automatically detected the field types and replaced their values with some relevant template functions. These are customisable placeholders which will be replaced with actual values at the time of publishing. 
+
+So, let's publish 100 random proto messages into our topic:
 
 
 ```bash
-$> cat EntityDefined.json | trubka produce proto <topic> contracts.EntityDefined -g -c 100 --proto-root /protocol_buffers_dir
+$> cat EntityDefined.json | trubka -b <broker:port> produce proto <topic> contracts.EntityDefined -g -c 100 --proto-root /protocol_buffers_dir
 ```
 
-#### IMPORTANT
-Remember to provide `-g` to the `produce proto` command to instruct Trubka to replace the template functions with the actual values. 
+Once again, remember to provide the same `-g` flag to the `produce` command to enable template parsing, otherwise you will be publishing raw templates to Kafka.
 
-#### Supported Template Functions
+### Supported Template Functions
+
+Here is a list of the template functions currently supported by Trubka:
 
 |          **Function(s)**           | **Description**                                              | Usage/Example                                                |
 | :--------------------------------: | :----------------------------------------------------------- | :----------------------------------------------------------- |
@@ -187,11 +216,10 @@ Remember to provide `-g` to the `produce proto` command to instruct Trubka to re
 |          PhoneFormatted()          | Generates a random formatted phone number.                   | *"136-459-9489"*                                             |
 |     Sentence(number of words)      | Generates a random sentence with the given number of words.  | Sentence(5): *"Quia quae repellat consequatur quidem."*      |
 
-**Note**
 
-The name of the template functions are case sensitive.
+**Please note** that the name of the **template functions are case sensitive**.
 
-#### Combining Template functions
+### Combining Template functions
 
 You can also combine the template functions together whenever it makes sense. Here are a few examples:
 
@@ -206,3 +234,4 @@ You can also combine the template functions together whenever it makes sense. He
   "credit_card": "CreditCardNumberS() CreditCardCvv() CreditCardExp()"
 }
 ```
+

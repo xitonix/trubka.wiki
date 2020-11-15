@@ -21,13 +21,17 @@ $> brew tap xitonix/trubka
 $> brew install trubka
 ```
 
-### Build from source
+**NOTE**
 
-Clone the repo locally and build trubka from source.  You can also use `Make` to compile the code.
+If you used `brew` to install any version older than `v3.2.1`, you may need to re-install trubka to upgrade to `v3.2.1+`.
 
 ### Pre built binaries
 
-Download the pre-built binaries for the platform of your choice from the [releases](https://github.com/xitonix/trubka/releases) page.
+Download the pre-built binaries for the platform of your choice from the [releases](https://github.com/xitonix/trubka/releases) page. Installation packages are also available for **Windows**, **DEB** and **RPM**. 
+
+### Build from source
+
+Clone the repo locally and build trubka from source.  You can also use `Make` to compile the code.
 
 ## Authentication
 

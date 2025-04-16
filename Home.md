@@ -14,20 +14,9 @@ $> docker-compose up
 
 ## Installation
 
-### macOS
-
-```bash
-$> brew tap xitonix/trubka
-$> brew install trubka
-```
-
-**NOTE**
-
-If you used `brew` to install any version older than `v3.2.1`, you may need to re-install trubka to upgrade to `v3.2.1+`.
-
 ### Pre built binaries
 
-Download the pre-built binaries for the platform of your choice from the [releases](https://github.com/xitonix/trubka/releases) page. Installation packages are also available for **Windows**, **DEB** and **RPM**. 
+Download the pre-built binaries for the platform of your choice from the [releases](https://github.com/xitonix/trubka/releases) page. 
 
 ### Build from source
 

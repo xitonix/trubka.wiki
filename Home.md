@@ -6,21 +6,29 @@
 If you need to play around with Trubka locally, you can download the [docker compose file](https://raw.githubusercontent.com/xitonix/trubka/master/docker-compose.yml) from the repo and spin up a single node Kafka cluster on your machine:
 
 ```bash
-$> mkdir -p ~/local_kafka
-$> cd ~/local_kafka
-$> wget https://raw.githubusercontent.com/xitonix/trubka/master/docker-compose.yml
-$> docker-compose up
+$ mkdir -p ~/local_kafka
+$ cd ~/local_kafka
+$ wget https://raw.githubusercontent.com/xitonix/trubka/master/docker-compose.yml
+$ docker-compose up
 ```
 
 ## Installation
 
-### Pre built binaries
+#### MacOS
+```
+$ brew tap xitonix/trubka
+$ brew install trubka
+```
+> [!IMPORTANT]   
+> If you used brew to install any version older than v3.2.1, you may need to re-install trubka to upgrade to v3.2.1+.
 
-Download the pre-built binaries for the platform of your choice from the [releases](https://github.com/xitonix/trubka/releases) page. 
+#### Pre built binaries
 
-### Build from source
+Download the pre-built binaries for the platform of your choice from the [releases](https://github.com/xitonix/trubka/releases) page. Installation packages are also available for Windows, DEB and RPM.
 
-Clone the repo locally and build trubka from source.  You can also use `Make` to compile the code.
+#### Build from source
+
+Clone the repo locally and build `trubka` from source. You can also use Make to compile the code.
 
 ## Authentication
 
